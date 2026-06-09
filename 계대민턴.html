@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🏸 계대민턴</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap');
+:root{
+  --court:#0d3320;--court2:#1a472a;
+  --green:#22c55e;--green-light:#bbf7d0;
+  --red:#ef4444;--red-light:#fecaca;
+  --yellow:#f59e0b;--yellow-light:#fde68a;
+  --blue:#3b82f6;--blue-light:#dbeafe;
+  --bg:#f8faf8;--card:#fff;--border:#d1fae5;
+  --text:#0f1f14;--muted:#6b7280;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:40px;}
+
+/* HEADER */
+.header{background:var(--court);padding:18px 20px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.header-left{display:flex;align-items:center;gap:10px;}
+.logo-icon{font-size:1.6rem;}
+.logo-text{font-size:1.25rem;font-weight:900;color:#fff;letter-spacing:-0.5px;}
+.user-chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:5px 12px;cursor:pointer;color:#fff;font-size:0.8rem;font-weight:600;}
+.user-dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
+
+/* LOGIN */
+.login-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;background:var(--court);}
+.login-card{background:#fff;border-radius:24px;padding:36px 28px;width:100%;max-width:360px;text-align:center;}
+.login-shuttle{font-size:3rem;margin-bottom:12px;}
+.login-title{font-size:1.6rem;font-weight:900;margin-bottom:4px;}
+.login-sub{font-size:0.85rem;color:var(--muted);margin-bottom:28px;}
+.login-card label{display:block;text-align:left;font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+.login-card input,.login-card select{width:100%;padding:12px 14px;border:2px solid #e5e7eb;border-radius:12px;font-size:1rem;font-family:inherit;outline:none;transition:border-color .2s;margin-bottom:14px;}
+.login-card input:focus,.login-card select:focus{border-color:var(--green);}
+.login-btn{width:100%;padding:14px;border:none;border-radius:12px;background:var(--court);color:#fff;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;}
+.login-new-wrap{margin-top:12px;}
+.login-new-btn{background:none;border:2px solid var(--border);border-radius:12px;padding:10px;width:100%;font-family:inherit;font-size:0.85rem;font-weight:600;color:var(--court2);cursor:pointer;}
+
+/* CALENDAR */
+.cal-section{padding:16px 16px 0;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.cal-title{font-size:1.15rem;font-weight:800;}
+.cal-nav{display:flex;gap:6px;}
+.cal-nav button{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:1rem;cursor:pointer;}
+.dow-row{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;}
+.dow-cell{text-align:center;font-size:0.7rem;font-weight:700;color:var(--muted);padding:4px 0;}
+.dow-cell:first-child{color:#ef4444;}
+.dow-cell:last-child{color:#3b82f6;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-day{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;border:1.5px solid transparent;transition:transform .1s;background:#fff;}
+.cal-day:active{transform:scale(.94);}
+.cal-day.empty{background:transparent;border:none;cursor:default;pointer-events:none;}
+.cal-day.past{opacity:.4;pointer-events:none;}
+.cal-day.today{border-color:var(--court)!important;box-shadow:0 0 0 2px var(--green);}
+.cal-day.status-green{background:var(--green);border-color:var(--green);}
+.cal-day.status-red{background:var(--red);border-color:var(--red);}
+.cal-day.status-yellow{background:var(--yellow);border-color:var(--yellow);}
+.day-num{font-size:.82rem;font-weight:700;line-height:1;}
+.cal-day.status-green .day-num,.cal-day.status-red .day-num,.cal-day.status-yellow .day-num{color:#fff;}
+.cal-day:not([class*="status-"]) .day-num{color:var(--text);}
+.cal-day.sun:not([class*="status-"]) .day-num{color:#ef4444;}
+.cal-day.sat:not([class*="status-"]) .day-num{color:#3b82f6;}
+.day-count{font-size:.6rem;font-weight:700;margin-top:1px;color:rgba(255,255,255,.9);}
+.cal-day:not([class*="status-"]) .day-count{color:var(--muted);}
+.my-dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;}
+.my-dot.present{background:var(--court);}
+.my-dot.absent{background:#fff;border:1.5px solid var(--court);}
+.cal-day[class*="status-"] .my-dot.present{background:#fff;}
+.cal-day[class*="status-"] .my-dot.absent{background:rgba(255,255,255,.5);border-color:#fff;}
+
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:.73rem;color:var(--muted);font-weight:500;}
+.leg-dot{width:12px;height:12px;border-radius:4px;}
+.leg-dot.green{background:var(--green);}
+.leg-dot.red{background:var(--red);}
+.leg-dot.yellow{background:var(--yellow);}
+.leg-dot.none{background:#e5e7eb;border:1px solid #d1d5db;}
+
+/* BOTTOM SECTIONS */
+.section-card{margin:0 16px 14px;background:#fff;border-radius:16px;border:1.5px solid var(--border);padding:16px;}
+.section-title{font-size:.85rem;font-weight:800;color:var(--court2);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+
+/* NO RESP */
+.no-resp-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.no-resp-chip{padding:5px 12px;border-radius:999px;background:#f3f4f6;color:var(--muted);font-size:.8rem;font-weight:600;}
+.no-resp-empty{font-size:.85rem;color:var(--green);font-weight:600;}
+
+/* POSSIBLE DAYS */
+.pday-item{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #f0f0f0;}
+.pday-item:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+.pday-date{font-size:.9rem;font-weight:800;color:var(--court2);margin-bottom:6px;}
+.pday-names{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.pday-chip{padding:4px 10px;border-radius:999px;background:var(--green-light);color:#166534;font-size:.78rem;font-weight:700;}
+.pday-empty{font-size:.82rem;color:var(--muted);}
+
+/* TIME VOTE */
+.time-section{margin-top:8px;}
+.time-section-label{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.time-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.time-slot{border-radius:10px;border:1.5px solid #e5e7eb;padding:8px 10px;cursor:pointer;transition:all .15s;background:#fff;}
+.time-slot.voted{border-color:var(--green);background:var(--green-light);}
+.time-slot-label{font-size:.78rem;font-weight:700;color:var(--text);}
+.time-slot.voted .time-slot-label{color:#166534;}
+.time-slot-voters{font-size:.68rem;color:var(--muted);margin-top:3px;}
+.time-slot.voted .time-slot-voters{color:#166534;}
+
+/* PLACE VOTE */
+.place-section{margin-top:14px;padding-top:14px;border-top:1px solid #f0f0f0;}
+.place-section-title{font-size:.85rem;font-weight:800;color:var(--court2);margin-bottom:2px;}
+.place-notice{font-size:.72rem;color:var(--red);font-weight:600;margin-bottom:8px;}
+.place-slots{display:flex;flex-direction:column;gap:6px;}
+.place-slot{border-radius:10px;border:1.5px solid #e5e7eb;padding:10px 12px;cursor:pointer;transition:all .15s;background:#fff;display:flex;flex-direction:column;gap:2px;}
+.place-slot.voted{border-color:var(--blue);background:var(--blue-light);}
+.place-slot-name{font-size:.82rem;font-weight:700;color:var(--text);}
+.place-slot.voted .place-slot-name{color:#1d4ed8;}
+.place-slot-addr{font-size:.7rem;color:var(--muted);}
+.place-slot-voters{font-size:.68rem;color:var(--muted);margin-top:2px;}
+.place-slot.voted .place-slot-voters{color:#1d4ed8;}
+.add-place-row{display:flex;gap:6px;margin-top:8px;}
+.add-place-input{flex:1;padding:8px 10px;border:1.5px solid #e5e7eb;border-radius:10px;font-family:inherit;font-size:.82rem;outline:none;}
+.add-place-input:focus{border-color:var(--blue);}
+.add-place-btn{padding:8px 14px;border:none;border-radius:10px;background:var(--court);color:#fff;font-family:inherit;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+
+/* MODAL OVERLAY */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%;max-width:480px;animation:slideUp .22s ease;max-height:90vh;overflow-y:auto;}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:#e5e7eb;margin:0 auto 18px;}
+.modal-date{font-size:1.1rem;font-weight:800;margin-bottom:16px;}
+.vote-row{display:flex;gap:8px;margin-bottom:16px;}
+.vote-btn{flex:1;padding:13px;border-radius:14px;border:2px solid #e5e7eb;background:#fff;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .15s;}
+.vote-btn.selected-present{background:var(--green);border-color:var(--green);color:#fff;}
+.vote-btn.selected-absent{background:var(--red);border-color:var(--red);color:#fff;}
+.att-section{margin-bottom:12px;}
+.att-label{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;}
+.att-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.att-chip{padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:600;}
+.att-chip.present{background:var(--green-light);color:#166534;}
+.att-chip.absent{background:var(--red-light);color:#991b1b;}
+.att-chip.none-chip{background:#f3f4f6;color:var(--muted);}
+.att-empty{font-size:.83rem;color:#aaa;}
+.modal-close{width:100%;margin-top:14px;padding:13px;border:2px solid #e5e7eb;border-radius:12px;background:#fff;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;color:var(--muted);}
+.modal-divider{height:1px;background:#f0f0f0;margin:16px 0;}
+
+/* NEW USER / PW MODAL */
+.nu-modal{background:#fff;border-radius:24px 24px 0 0;padding:28px 20px 40px;width:100%;max-width:480px;animation:slideUp .22s ease;}
+.nu-modal h2{font-size:1.1rem;font-weight:800;margin-bottom:6px;}
+.nu-modal p{font-size:.84rem;color:var(--muted);margin-bottom:20px;}
+.nu-modal input{width:100%;padding:12px 14px;border:2px solid #e5e7eb;border-radius:12px;font-size:1rem;font-family:inherit;outline:none;transition:border-color .2s;margin-bottom:10px;}
+.nu-modal input:focus{border-color:var(--green);}
+.nu-btns{display:flex;gap:8px;margin-top:4px;}
+.nu-cancel{flex:1;padding:12px;border:2px solid #e5e7eb;border-radius:10px;background:#fff;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;color:var(--muted);}
+.nu-confirm{flex:2;padding:12px;border:none;border-radius:10px;background:var(--court);color:#fff;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;}
+
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--court);color:#fff;padding:10px 22px;border-radius:999px;font-size:.85rem;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;white-space:nowrap;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-shuttle">🏸</div>
+    <div class="login-title">계대민턴</div>
+    <div class="login-sub">이름을 선택해서 입장하세요</div>
+    <label>내 이름</label>
+    <select id="login-select"><option value="">-- 선택 --</option></select>
+    <button class="login-btn" onclick="doLogin()">입장하기</button>
+    <div class="login-new-wrap">
+      <button class="login-new-btn" onclick="openNewUser()">+ 새 멤버로 가입</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+  <div class="header">
+    <div class="header-left">
+      <span class="logo-icon">🏸</span>
+      <span class="logo-text">계대민턴</span>
+    </div>
+    <div class="user-chip" onclick="logout()">
+      <span class="user-dot"></span>
+      <span id="user-label">-</span>
+      <span style="opacity:.6;font-size:.75rem;">로그아웃</span>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="cal-section">
+    <div class="cal-header">
+      <div class="cal-title" id="cal-title">2025년 6월</div>
+      <div class="cal-nav">
+        <button onclick="prevMonth()">‹</button>
+        <button onclick="nextMonth()">›</button>
+      </div>
+    </div>
+    <div class="dow-row">
+      <div class="dow-cell">일</div><div class="dow-cell">월</div>
+      <div class="dow-cell">화</div><div class="dow-cell">수</div>
+      <div class="dow-cell">목</div><div class="dow-cell">금</div>
+      <div class="dow-cell">토</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot green"></div>4명↑ 참석 가능</div>
+    <div class="leg-item"><div class="leg-dot red"></div>4명↑ 투표·참석↓4명</div>
+    <div class="leg-item"><div class="leg-dot yellow"></div>4명 미만 투표</div>
+    <div class="leg-item"><div class="leg-dot none"></div>응답 없음</div>
+  </div>
+
+  <!-- 배드민턴 가능일 -->
+  <div class="section-card">
+    <div class="section-title">🟢 배드민턴 가능일</div>
+    <div id="pday-list"><span class="pday-empty">이번 달 가능일이 없어요</span></div>
+  </div>
+
+  <!-- 미응답 -->
+  <div class="section-card">
+    <div class="section-title">⬜ 이번 달 미응답</div>
+    <div class="no-resp-chips" id="no-resp-chips">
+      <span class="no-resp-empty">모든 멤버가 응답했어요 ✅</span>
+    </div>
+  </div>
+</div>
+
+<!-- DAY MODAL -->
+<div class="modal-overlay" id="day-modal" onclick="closeDayModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-date" id="modal-date-title"></div>
+
+    <!-- 참석 여부 투표 -->
+    <div class="att-label" style="margin-bottom:8px;">📅 참석 여부</div>
+    <div class="vote-row" id="vote-row"></div>
+    <div class="att-section"><div class="att-label">✅ 참석 가능</div><div class="att-chips" id="att-present"></div></div>
+    <div class="att-section"><div class="att-label">❌ 불참</div><div class="att-chips" id="att-absent"></div></div>
+    <div class="att-section"><div class="att-label">⬜ 미응답</div><div class="att-chips" id="att-none"></div></div>
+
+    <!-- 시간대 투표 (가능일에만 표시) -->
+    <div id="time-vote-section" style="display:none;">
+      <div class="modal-divider"></div>
+      <div class="att-label" style="margin-bottom:8px;">⏰ 가능한 시간대 <span style="font-size:.7rem;color:var(--muted);font-weight:400;">(중복 선택 가능)</span></div>
+      <div class="time-slots" id="time-slots"></div>
+    </div>
+
+    <!-- 장소 투표 (가능일에만 표시) -->
+    <div id="place-vote-section" style="display:none;">
+      <div class="modal-divider"></div>
+      <div class="place-section-title">📍 장소</div>
+      <div class="place-notice">대관이 어려울 때에는 다른 장소로 변경될 수 있습니다</div>
+      <div class="place-slots" id="place-slots"></div>
+      <div class="add-place-row">
+        <input class="add-place-input" id="new-place-input" placeholder="장소 이름 (주소)" />
+        <button class="add-place-btn" onclick="addPlace()">+ 추가</button>
+      </div>
+    </div>
+
+    <button class="modal-close" onclick="closeModal('day-modal')">닫기</button>
+  </div>
+</div>
+
+<!-- NEW USER MODAL -->
+<div class="modal-overlay" id="new-user-modal" onclick="if(event.target.id==='new-user-modal')closeModal('new-user-modal')">
+  <div class="nu-modal">
+    <h2>새 멤버 가입</h2>
+    <p>이름을 입력하면 멤버로 등록돼요</p>
+    <input type="text" id="nu-name" placeholder="이름 입력" maxlength="10"/>
+    <input type="password" id="nu-pw" placeholder="비밀번호 (숫자 4자리)" maxlength="4" inputmode="numeric"/>
+    <div class="nu-btns">
+      <button class="nu-cancel" onclick="closeModal('new-user-modal')">취소</button>
+      <button class="nu-confirm" onclick="registerUser()">가입하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- PW MODAL -->
+<div class="modal-overlay" id="pw-modal" onclick="if(event.target.id==='pw-modal')closeModal('pw-modal')">
+  <div class="nu-modal">
+    <h2 id="pw-modal-title">비밀번호 입력</h2>
+    <p>본인 확인을 위해 비밀번호를 입력해주세요</p>
+    <input type="password" id="pw-input" placeholder="비밀번호 4자리" maxlength="4" inputmode="numeric"/>
+    <div class="nu-btns">
+      <button class="nu-cancel" onclick="closeModal('pw-modal')">취소</button>
+      <button class="nu-confirm" onclick="confirmPw()">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'badminton_v3_data';
+
+// data shape:
+// {
+//   members: [{name, pw}],
+//   votes: { "YYYY-MM-DD": { "이름": "present"|"absent" } },
+//   timeVotes: { "YYYY-MM-DD": { "slot": ["이름",...] } },
+//   placeVotes: { "YYYY-MM-DD": { "장소명": ["이름",...] } },
+//   places: [ {name, addr} ]   // global place list
+// }
+
+const DEFAULT_PLACES = [
+  {name:'올인스포츠 ⭐추천', addr:'중리동 1017-13'},
+  {name:'훈배드민턴장', addr:'화원읍 구라리 1573-1'},
+  {name:'스마트배드민턴센터', addr:'다사읍 서재리 122'},
+];
+
+const TIME_SLOTS = [
+  {key:'09-12', label:'09:00 ~ 12:00'},
+  {key:'12-15', label:'12:00 ~ 15:00'},
+  {key:'15-18', label:'15:00 ~ 18:00'},
+  {key:'18-21', label:'18:00 ~ 21:00'},
+];
+
+let currentUser = null;
+let data = { members:[], votes:{}, timeVotes:{}, placeVotes:{}, places: DEFAULT_PLACES };
+let viewYear, viewMonth;
+let selectedDate = null;
+let pendingLoginName = null;
+
+const today = new Date(); today.setHours(0,0,0,0);
+
+async function loadData() {
+  try {
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if (res && res.value) {
+      const parsed = JSON.parse(res.value);
+      data = { members:[], votes:{}, timeVotes:{}, placeVotes:{}, places: DEFAULT_PLACES, ...parsed };
+      if (!data.places || data.places.length === 0) data.places = DEFAULT_PLACES;
+    }
+  } catch(e) {}
+}
+async function saveData() {
+  try { await window.storage.set(STORAGE_KEY, JSON.stringify(data), true); }
+  catch(e) { showToast('저장 실패. 다시 시도해주세요.'); }
+}
+
+async function init() {
+  viewYear = today.getFullYear();
+  viewMonth = today.getMonth();
+  await loadData();
+  populateLoginSelect();
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+function populateLoginSelect() {
+  const sel = document.getElementById('login-select');
+  sel.innerHTML = '<option value="">-- 선택 --</option>';
+  data.members.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.name; opt.textContent = m.name;
+    sel.appendChild(opt);
+  });
+}
+
+function doLogin() {
+  const name = document.getElementById('login-select').value;
+  if (!name) { showToast('이름을 선택해주세요'); return; }
+  pendingLoginName = name;
+  document.getElementById('pw-modal-title').textContent = name + ' 님, 비밀번호 입력';
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-modal').classList.add('open');
+  setTimeout(() => document.getElementById('pw-input').focus(), 200);
+}
+function confirmPw() {
+  const pw = document.getElementById('pw-input').value.trim();
+  const member = data.members.find(m => m.name === pendingLoginName);
+  if (!member) return;
+  if (member.pw !== pw) { showToast('비밀번호가 틀렸어요 🔒'); return; }
+  closeModal('pw-modal');
+  currentUser = { name: member.name };
+  enterApp();
+}
+function enterApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('user-label').textContent = currentUser.name;
+  renderCalendar();
+}
+function logout() {
+  currentUser = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  loadData().then(populateLoginSelect);
+}
+
+function openNewUser() {
+  document.getElementById('nu-name').value = '';
+  document.getElementById('nu-pw').value = '';
+  document.getElementById('new-user-modal').classList.add('open');
+  setTimeout(() => document.getElementById('nu-name').focus(), 200);
+}
+async function registerUser() {
+  const name = document.getElementById('nu-name').value.trim();
+  const pw = document.getElementById('nu-pw').value.trim();
+  if (!name) { showToast('이름을 입력해주세요'); return; }
+  if (pw.length !== 4 || !/^\d{4}$/.test(pw)) { showToast('비밀번호는 숫자 4자리예요'); return; }
+  if (data.members.find(m => m.name === name)) { showToast('이미 있는 이름이에요'); return; }
+  data.members.push({ name, pw });
+  await saveData();
+  closeModal('new-user-modal');
+  populateLoginSelect();
+  document.getElementById('login-select').value = name;
+  showToast('가입 완료! 👋 ' + name + '님');
+}
+
+// ── CALENDAR ──
+function prevMonth() { viewMonth--; if(viewMonth<0){viewMonth=11;viewYear--;} renderCalendar(); }
+function nextMonth() { viewMonth++; if(viewMonth>11){viewMonth=0;viewYear++;} renderCalendar(); }
+
+function isGreenDay(dateStr) {
+  const votes = data.votes[dateStr] || {};
+  const totalVoters = Object.keys(votes).length;
+  const presentCount = Object.values(votes).filter(v => v === 'present').length;
+  return totalVoters >= 4 && presentCount >= 4;
+}
+
+function renderCalendar() {
+  const months = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  document.getElementById('cal-title').textContent = viewYear + '년 ' + months[viewMonth];
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement('div'); el.className = 'cal-day empty'; grid.appendChild(el);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(viewYear, viewMonth, d);
+    const dateStr = formatDate(viewYear, viewMonth + 1, d);
+    const isPast = date < today;
+    const isToday = date.getTime() === today.getTime();
+    const dow = date.getDay();
+    const votes = data.votes[dateStr] || {};
+    const totalVoters = Object.keys(votes).length;
+    const presentCount = Object.values(votes).filter(v => v === 'present').length;
+    let statusClass = '';
+    if (totalVoters >= 4) statusClass = presentCount >= 4 ? 'status-green' : 'status-red';
+    else if (totalVoters > 0) statusClass = 'status-yellow';
+    const el = document.createElement('div');
+    let cls = ['cal-day'];
+    if (statusClass) cls.push(statusClass);
+    if (isPast) cls.push('past');
+    if (isToday) cls.push('today');
+    if (dow === 0) cls.push('sun');
+    if (dow === 6) cls.push('sat');
+    el.className = cls.join(' ');
+    const numEl = document.createElement('div'); numEl.className = 'day-num'; numEl.textContent = d; el.appendChild(numEl);
+    if (totalVoters > 0) {
+      const cnt = document.createElement('div'); cnt.className = 'day-count'; cnt.textContent = presentCount+'/'+totalVoters; el.appendChild(cnt);
+    }
+    if (currentUser && votes[currentUser.name]) {
+      const dot = document.createElement('div'); dot.className = 'my-dot ' + votes[currentUser.name]; el.appendChild(dot);
+    }
+    if (!isPast) el.onclick = () => openDayModal(dateStr);
+    grid.appendChild(el);
+  }
+  renderPossibleDays();
+  renderNoResp();
+}
+
+function formatDate(y, m, d) { return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+
+// ── POSSIBLE DAYS ──
+function renderPossibleDays() {
+  const container = document.getElementById('pday-list');
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const greenDays = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = formatDate(viewYear, viewMonth + 1, d);
+    if (isGreenDay(dateStr)) greenDays.push(dateStr);
+  }
+  if (greenDays.length === 0) {
+    container.innerHTML = '<span class="pday-empty" style="font-size:.85rem;color:var(--muted);">이번 달 가능일이 없어요</span>';
+    return;
+  }
+  container.innerHTML = greenDays.map(dateStr => {
+    const votes = data.votes[dateStr] || {};
+    const presentNames = data.members.filter(m => votes[m.name] === 'present').map(m => m.name);
+    const parts = dateStr.split('-');
+    const dateObj = new Date(+parts[0], +parts[1]-1, +parts[2]);
+    const days = ['일','월','화','수','목','금','토'];
+    const label = (+parts[1])+'월 '+(+parts[2])+'일 ('+days[dateObj.getDay()]+')';
+
+    // time votes
+    const timeVotes = data.timeVotes[dateStr] || {};
+    const timeHtml = TIME_SLOTS.map(slot => {
+      const voters = timeVotes[slot.key] || [];
+      return `<div class="time-slot ${voters.includes(currentUser ? currentUser.name : '__') ? 'voted' : ''}"
+        onclick="toggleTimeFromCard('${dateStr}','${slot.key}')">
+        <div class="time-slot-label">${slot.label}</div>
+        <div class="time-slot-voters">${voters.length > 0 ? voters.join(', ') : '없음'}</div>
+      </div>`;
+    }).join('');
+
+    // place votes
+    const placeVotes = data.placeVotes[dateStr] || {};
+    const placeHtml = data.places.map((p, idx) => {
+      const voters = placeVotes[p.name] || [];
+      const voted = voters.includes(currentUser ? currentUser.name : '__');
+      return `<div class="place-slot ${voted ? 'voted' : ''}" onclick="togglePlaceFromCard('${dateStr}',${idx})">
+        <div class="place-slot-name">${p.name}</div>
+        <div class="place-slot-addr">${p.addr}</div>
+        <div class="place-slot-voters">${voters.length > 0 ? voters.join(', ') : '없음'}</div>
+      </div>`;
+    }).join('');
+
+    return `<div class="pday-item">
+      <div class="pday-date">📅 ${label}</div>
+      <div class="pday-names">${presentNames.map(n => `<span class="pday-chip">${n}</span>`).join('')}</div>
+      <div class="time-section">
+        <div class="time-section-label">⏰ 가능한 시간대 <span style="font-weight:400;text-transform:none;letter-spacing:0">(중복 선택 가능)</span></div>
+        <div class="time-slots">${timeHtml}</div>
+      </div>
+      <div class="place-section">
+        <div class="place-section-title">📍 장소</div>
+        <div class="place-notice">대관이 어려울 때에는 다른 장소로 변경될 수 있습니다</div>
+        <div class="place-slots">${placeHtml}</div>
+        <div class="add-place-row">
+          <input class="add-place-input" id="new-place-card-${dateStr}" placeholder="장소 이름 (주소)" />
+          <button class="add-place-btn" onclick="addPlaceFromCard('${dateStr}')">+ 추가</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function toggleTimeFromCard(dateStr, slotKey) {
+  if (!currentUser) return;
+  if (!data.timeVotes[dateStr]) data.timeVotes[dateStr] = {};
+  if (!data.timeVotes[dateStr][slotKey]) data.timeVotes[dateStr][slotKey] = [];
+  const arr = data.timeVotes[dateStr][slotKey];
+  const idx = arr.indexOf(currentUser.name);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(currentUser.name);
+  await saveData();
+  renderPossibleDays();
+  showToast(idx >= 0 ? '시간대 취소' : '⏰ 시간대 투표 완료');
+}
+
+async function togglePlaceFromCard(dateStr, placeIdx) {
+  if (!currentUser) return;
+  const place = data.places[placeIdx];
+  if (!place) return;
+  if (!data.placeVotes[dateStr]) data.placeVotes[dateStr] = {};
+  if (!data.placeVotes[dateStr][place.name]) data.placeVotes[dateStr][place.name] = [];
+  const arr = data.placeVotes[dateStr][place.name];
+  const idx = arr.indexOf(currentUser.name);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(currentUser.name);
+  await saveData();
+  renderPossibleDays();
+  showToast(idx >= 0 ? '장소 투표 취소' : '📍 장소 투표 완료');
+}
+
+async function addPlaceFromCard(dateStr) {
+  const input = document.getElementById('new-place-card-'+dateStr);
+  const val = input.value.trim();
+  if (!val) { showToast('장소 이름을 입력해주세요'); return; }
+  // parse "이름 (주소)" or just "이름"
+  const match = val.match(/^(.+?)\s*[\(（](.+?)[\)）]$/);
+  const pname = match ? match[1].trim() : val;
+  const paddr = match ? match[2].trim() : '';
+  if (data.places.find(p => p.name === pname)) { showToast('이미 있는 장소예요'); return; }
+  data.places.push({name: pname, addr: paddr});
+  await saveData();
+  renderPossibleDays();
+  showToast('📍 장소 추가 완료: ' + pname);
+}
+
+// ── NO RESPONSE ──
+function renderNoResp() {
+  const chips = document.getElementById('no-resp-chips');
+  const y = viewYear, m = viewMonth + 1;
+  const daysInMonth = new Date(y, viewMonth + 1, 0).getDate();
+  const respondedSet = new Set();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = formatDate(y, m, d);
+    Object.keys(data.votes[dateStr] || {}).forEach(n => respondedSet.add(n));
+  }
+  const notResponded = data.members.filter(mb => !respondedSet.has(mb.name));
+  chips.innerHTML = notResponded.length === 0
+    ? '<span class="no-resp-empty">모든 멤버가 응답했어요 ✅</span>'
+    : notResponded.map(mb => `<span class="no-resp-chip">${mb.name}</span>`).join('');
+}
+
+// ── DAY MODAL ──
+function openDayModal(dateStr) {
+  selectedDate = dateStr;
+  const parts = dateStr.split('-');
+  const dateObj = new Date(+parts[0], +parts[1]-1, +parts[2]);
+  const days = ['일','월','화','수','목','금','토'];
+  document.getElementById('modal-date-title').textContent =
+    parts[0]+'년 '+(+parts[1])+'월 '+(+parts[2])+'일 ('+days[dateObj.getDay()]+')';
+  renderVoteButtons(dateStr);
+  renderAttendees(dateStr);
+  renderModalExtras(dateStr);
+  document.getElementById('day-modal').classList.add('open');
+}
+
+function renderVoteButtons(dateStr) {
+  const myVote = (data.votes[dateStr] || {})[currentUser.name];
+  document.getElementById('vote-row').innerHTML = `
+    <button class="vote-btn ${myVote==='present'?'selected-present':''}" onclick="castVote('${dateStr}','present')">✅ 참석 가능</button>
+    <button class="vote-btn ${myVote==='absent'?'selected-absent':''}" onclick="castVote('${dateStr}','absent')">❌ 불참</button>`;
+}
+
+function renderAttendees(dateStr) {
+  const votes = data.votes[dateStr] || {};
+  const present = data.members.filter(m => votes[m.name] === 'present');
+  const absent = data.members.filter(m => votes[m.name] === 'absent');
+  const none = data.members.filter(m => !votes[m.name]);
+  const chips = (arr, cls) => arr.length ? arr.map(m=>`<span class="att-chip ${cls}">${m.name}</span>`).join('') : '<span class="att-empty">없음</span>';
+  document.getElementById('att-present').innerHTML = chips(present,'present');
+  document.getElementById('att-absent').innerHTML = chips(absent,'absent');
+  document.getElementById('att-none').innerHTML = chips(none,'none-chip');
+}
+
+function renderModalExtras(dateStr) {
+  const green = isGreenDay(dateStr);
+  document.getElementById('time-vote-section').style.display = green ? 'block' : 'none';
+  document.getElementById('place-vote-section').style.display = green ? 'block' : 'none';
+  if (!green) return;
+
+  // time slots
+  const timeVotes = data.timeVotes[dateStr] || {};
+  document.getElementById('time-slots').innerHTML = TIME_SLOTS.map(slot => {
+    const voters = timeVotes[slot.key] || [];
+    const voted = voters.includes(currentUser.name);
+    return `<div class="time-slot ${voted?'voted':''}" onclick="toggleTime('${dateStr}','${slot.key}')">
+      <div class="time-slot-label">${slot.label}</div>
+      <div class="time-slot-voters">${voters.length > 0 ? voters.join(', ') : '없음'}</div>
+    </div>`;
+  }).join('');
+
+  // place slots
+  const placeVotes = data.placeVotes[dateStr] || {};
+  document.getElementById('place-slots').innerHTML = data.places.map((p, idx) => {
+    const voters = placeVotes[p.name] || [];
+    const voted = voters.includes(currentUser.name);
+    return `<div class="place-slot ${voted?'voted':''}" onclick="togglePlace('${dateStr}',${idx})">
+      <div class="place-slot-name">${p.name}</div>
+      ${p.addr ? `<div class="place-slot-addr">${p.addr}</div>` : ''}
+      <div class="place-slot-voters">${voters.length > 0 ? voters.join(', ') : '없음'}</div>
+    </div>`;
+  }).join('');
+}
+
+async function castVote(dateStr, status) {
+  if (!data.votes[dateStr]) data.votes[dateStr] = {};
+  const prev = data.votes[dateStr][currentUser.name];
+  if (prev === status) {
+    delete data.votes[dateStr][currentUser.name];
+    if (Object.keys(data.votes[dateStr]).length === 0) delete data.votes[dateStr];
+  } else {
+    data.votes[dateStr][currentUser.name] = status;
+  }
+  await saveData();
+  renderVoteButtons(dateStr);
+  renderAttendees(dateStr);
+  renderModalExtras(dateStr);
+  renderCalendar();
+  showToast(prev===status ? '응답 취소' : status==='present' ? '✅ 참석 가능!' : '❌ 불참 처리');
+}
+
+async function toggleTime(dateStr, slotKey) {
+  if (!data.timeVotes[dateStr]) data.timeVotes[dateStr] = {};
+  if (!data.timeVotes[dateStr][slotKey]) data.timeVotes[dateStr][slotKey] = [];
+  const arr = data.timeVotes[dateStr][slotKey];
+  const idx = arr.indexOf(currentUser.name);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(currentUser.name);
+  await saveData();
+  renderModalExtras(dateStr);
+  renderPossibleDays();
+  showToast(idx >= 0 ? '시간대 취소' : '⏰ 시간대 투표 완료');
+}
+
+async function togglePlace(dateStr, placeIdx) {
+  const place = data.places[placeIdx];
+  if (!place) return;
+  if (!data.placeVotes[dateStr]) data.placeVotes[dateStr] = {};
+  if (!data.placeVotes[dateStr][place.name]) data.placeVotes[dateStr][place.name] = [];
+  const arr = data.placeVotes[dateStr][place.name];
+  const idx = arr.indexOf(currentUser.name);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(currentUser.name);
+  await saveData();
+  renderModalExtras(dateStr);
+  renderPossibleDays();
+  showToast(idx >= 0 ? '장소 투표 취소' : '📍 장소 투표 완료');
+}
+
+async function addPlace() {
+  const input = document.getElementById('new-place-input');
+  const val = input.value.trim();
+  if (!val) { showToast('장소 이름을 입력해주세요'); return; }
+  const match = val.match(/^(.+?)\s*[\(（](.+?)[\)）]$/);
+  const pname = match ? match[1].trim() : val;
+  const paddr = match ? match[2].trim() : '';
+  if (data.places.find(p => p.name === pname)) { showToast('이미 있는 장소예요'); return; }
+  data.places.push({name: pname, addr: paddr});
+  await saveData();
+  input.value = '';
+  renderModalExtras(selectedDate);
+  renderPossibleDays();
+  showToast('📍 장소 추가 완료: ' + pname);
+}
+
+function closeDayModal(e) { if(e.target.id==='day-modal') closeModal('day-modal'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+init();
+</script>
+</body>
+</html>
